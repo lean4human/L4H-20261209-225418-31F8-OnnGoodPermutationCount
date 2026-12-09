@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Both orientations are quantified and one-row or one-column arrays remain in the domain, including the 1 by 1 case.",
+      "clause": "positive-dimensions",
+      "conclusion": "For each fixed positive pair, the proposition requires both the exact count and the equivalence for every rank array.",
+      "definitions": "The row and column dimensions are the two finite factors Fin m and Fin n, so the domain reflects actual array coordinates.",
+      "dependencies": "The domain is established by the dimension guards and the finite equivalence type used in wishpool_target_prop.",
+      "hypotheses": "The two guards 0 < m and 0 < n implement precisely the positive-integer dimensions of the manuscript.",
+      "nonvacuity": "Every positive rectangular coordinate set admits a rank bijection because the product has exactly m times n cells.",
+      "quantifiers": "The target quantifies over every ordered pair of natural dimensions, followed by a universal quantifier over rank arrays of each pair.",
+      "scope_and_credit": "Onn records the anonymous referee’s request for every m and n on printed page 4. Transposition relates the two orientations.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The out-of-range zero in onnGoodEntry is unreachable at a valid cell and is excluded by the square bounds.",
+      "clause": "bijective-rank-arrays",
+      "conclusion": "The counted objects are distinct placements of these prescribed ranks into labelled row and column positions.",
+      "definitions": "An equivalence to Fin (m * n) stores distinct zero-based labels. Taking the value plus one gives the displayed one-based ranks.",
+      "dependencies": "The count uses a subtype of the equivalence type, retaining exactly the placements satisfying onnGood.",
+      "hypotheses": "The manuscript requires all labels exactly once. The equivalence supplies injectivity and surjectivity without a separate hypothesis.",
+      "nonvacuity": "A positive array can always be labelled in row-major order, so the class of underlying bijections has inhabitants.",
+      "quantifiers": "Each array has one rank at each cell and each rank in the specified interval has one preimage under the equivalence.",
+      "scope_and_credit": "The convention is from Onn’s rank-array definition on printed page 1 and the goodness definition on printed page 4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The last valid zero-based top-left index is m minus two or n minus two respectively. With one row or column there are no valid squares.",
+      "clause": "adjacent-square-goodness",
+      "conclusion": "Goodness is the conjunction of the required extremum positions on every valid adjacent square.",
+      "definitions": "The four arguments are top left, top right, bottom left and bottom right. The maxima use the first and fourth positions and the minima the second and third.",
+      "dependencies": "onnGood uses onnGoodAt and onnGoodSquare. Onn’s Lemmas 2.1 and 2.2 explain its equivalence to universality.",
+      "hypotheses": "The square is evaluated only after i + 1 < m and j + 1 < n, and the rank bijection gives distinct entries at its four positions.",
+      "nonvacuity": "A 2 by 2 array with top row 2, 1 and bottom row 3, 4 has maximum at bottom right and minimum at top right.",
+      "quantifiers": "For every pair of natural indices i and j, the bounds restrict the test to squares of two consecutive rows and two consecutive columns.",
+      "scope_and_credit": "The diagonal rule and the adjacent index ranges come from Onn’s definition and the following question before Lemma 2.2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The minimum-one branch includes 1 by 1 and 1 by 2. The minimum-two branch starts at 2 by 2 and covers the transpose.",
+      "clause": "exact-count",
+      "conclusion": "The count branches are the factorial, the power of two, 72 at 3 by 3, and zero in all remaining positive dimensions.",
+      "definitions": "Nat.card counts the subtype of good ranks. The two size statistics are min m n and max m n.",
+      "dependencies": "onnGoodCount filters by onnGood. onnGoodCountFormula supplies the four values and wishpool_target_prop requires their equality.",
+      "hypotheses": "Positive dimensions make the four cases exhaustive and the exponent 2 * max m n - 1 is in the ordinary nonnegative range when the minimum is two.",
+      "nonvacuity": "For one row every permutation contributes. The zero branch corresponds to the excluded sizes in the source’s universality theorem.",
+      "quantifiers": "The equality is required for every positive ordered pair and counts all good bijective arrays at that size.",
+      "scope_and_credit": "Onn gives the one-row count and the dimension obstruction. The pinned TrureTuring result supplies the full piecewise formula and characterization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A 1 by 2 array, a 2 by 1 array and a 2 by 2 array may satisfy more than one disjunct. The count is on arrays.",
+      "clause": "universal-classification",
+      "conclusion": "The equivalence in wishpool_target_prop requires both necessity and sufficiency of the displayed alternatives.",
+      "definitions": "onnGoodStructure is a disjunction of the one-row or one-column case and the two-row, two-column and 3 by 3 descriptions.",
+      "dependencies": "The outer equivalence ties the structural disjunction to the source predicate onnGood, whose adjacent-square definition is independent.",
+      "hypotheses": "Membership in the disjunction is tested under positivity and the rank-array bijection, with no extra global conditions.",
+      "nonvacuity": "Every one-row or one-column array meets the first condition, and no adjacent square can violate goodness in those sizes.",
+      "quantifiers": "For each positive pair, the target puts the equivalence under a universal quantifier over the entire rank-array type.",
+      "scope_and_credit": "The referee requests a complete characterization. Onn establishes the dimensions that admit universal permutations, and TrureTuring specifies every good arrangement.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At k = 0 the prefix chain is empty. At k = n the suffix chain is empty. Strict pairwise order allows either empty chain.",
+      "clause": "two-row-chains",
+      "conclusion": "The two-row disjunct at Target line 47 uses ∃! for the predicate verified by the displayed ordering of the two lists.",
+      "definitions": "The first chain is the bottom prefix in order followed by the reversed top prefix. The second is the reversed top suffix followed by the bottom suffix in order.",
+      "dependencies": "List.ofFn of Fin k enumerates exactly the prefix. Indexing with k plus the Fin (n - k) index gives exactly the suffix.",
+      "hypotheses": "List.Pairwise uses strict less-than in both concatenations and onnGoodTwoChains includes the explicit upper bound k ≤ n.",
+      "nonvacuity": "Onn’s Theorem 1.2(2) example has decreasing top entries below all increasing bottom entries and realizes the empty-prefix split.",
+      "quantifiers": "For each two-row rank array the statement requires one unique natural k with k at most n.",
+      "scope_and_credit": "The original paper provides a two-row universal example. The unique split is part of the complete answer recorded by TrureTuring.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The common 2 by 2 size can satisfy both orientations, and the count still enumerates a subtype of arrays.",
+      "clause": "two-column-transpose",
+      "conclusion": "The transposed condition uses the same existence and uniqueness statement as the two-row case.",
+      "definitions": "The functions j ↦ entry σ j 0 and j ↦ entry σ j 1 are the top and bottom rows of the transpose.",
+      "dependencies": "The main diagonal is preserved by transposition, and the two positions on the opposite diagonal are exchanged.",
+      "hypotheses": "The two-column disjunct tests n = 2 before requiring the same pairwise inequalities and a split index bounded by m.",
+      "nonvacuity": "Transposing the two-row example gives a concrete arrangement in the two-column case, including widths corresponding to endpoint splits.",
+      "quantifiers": "For every rank array with two columns, the split is over the m positions along the original rows.",
+      "scope_and_credit": "Onn uses transposition on page 1. The full transposed chain characterization is credited to the pinned TrureTuring result.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The center e occurs in every chain. Transposition exchanges the two types while fixing the center and the main diagonal.",
+      "clause": "three-by-three-chains",
+      "conclusion": "Both chains must hold within one of the two types. Target line 49 uses a disjunction between the complete type predicates.",
+      "definitions": "Reading coordinates in row-major order, TypeA requires g < d < e < b < a and c < f < e < h < i. TypeB requires c < b < e < d < a and g < h < e < f < i.",
+      "dependencies": "The fixed coordinate lists in onnGoodTypeA and onnGoodTypeB use the same row-column order as the displayed matrix.",
+      "hypotheses": "Both dimensions are three in the disjunct on Target line 49. Rank labels are distinct, and the chain relations are strict.",
+      "nonvacuity": "Onn’s displayed array with rows 8, 7, 1 and 4, 5, 3 and 2, 6, 9 satisfies both TypeA chains.",
+      "quantifiers": "The 3 by 3 disjunct of the universally quantified equivalence applies to every rank array at that size.",
+      "scope_and_credit": "Onn provides 3 by 3 universal examples. The two complete types and their aggregate count of 72 belong to the later formal answer.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "4bce2f05f296e8d5cb4b8afd6703679f772b23771994a07cdaf1b253efee0684",
+  "repository": "lean4human/L4H-20261209-225418-31F8-OnnGoodPermutationCount",
+  "reviewer_operation": "site-review-DVJF_nxzwUz1QUi79XVQq8IA0m8Bq-AyocCOD6JG33Y",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The two paragraphs before Lemma 2.2 define ranks and local goodness and ask for both count and characterization in every size. The frozen source and target preserve the positive domain, bijective ranks and both diagonal conditions. The equality covers every size with four count branches, and the equivalence covers every rank array with the complete structural disjunction. The audit accounts for both orientations, the empty-list splits, one-dimensional arrays and excluded sizes. Onn gives the universality link and earlier dimension results, and the full proposed answer is attributed to TrureTuring. The three neighbouring questions in Section 1 have separate mathematical objectives.",
+  "source_digest": "864295b3a68eada7e5e99ac553eadfba3e17d9f66fdd173f5f086671e7c3e715",
+  "target_id": "proposition"
+}
