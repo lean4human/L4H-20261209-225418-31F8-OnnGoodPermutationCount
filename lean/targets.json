@@ -24,6 +24,30 @@
           "value": "按良好秩阵列指定的次序放置条目，可以把任意同尺寸实矩阵重排成超模矩阵。本题要求给出每种尺寸下这类布局的精确个数以及完整判别条件。"
         }
       },
+      "review": {
+        "boundary_cases": "With one row or column there are no adjacent squares. Both split endpoints and both orientations are present, and all larger excluded sizes have count zero.",
+        "correspondence": {
+          "conclusion": "The target asks for the exact count, with four dimension branches, and a necessary and sufficient condition for every individual rank array.",
+          "correspondence": "The original version asks for a count and characterization. The frozen manuscript spells out the proposed answer and each clause maps to the definitions or required equality and equivalence in Target.lean.",
+          "definitions": "Array entries are bijective ranks from 1 through mn. Goodness tests the maximum on the main diagonal and the minimum on the other diagonal in every adjacent square.",
+          "hypotheses": "Both dimensions are positive and all ranks occur once. There is no requirement to order the dimensions or to identify arrays by symmetry.",
+          "reviewer": "site-review-DVJF_nxzwUz1QUi79XVQq8IA0m8Bq-AyocCOD6JG33Y",
+          "scope": "The target belongs to the unnumbered question in Section 2. Question 1.4 on printed page 3 concerns covering numbers, non-permutable real matrices, and the decision problem for integer matrices.",
+          "source_statement": "Onn, arXiv:2309.07700v1, Section 2, printed page 4, the definition and the unnumbered referee question immediately preceding Lemma 2.2."
+        },
+        "dependencies": "The standalone target imports Mathlib for natural numbers, finite ranks and equivalences, lists, and cardinality. The source review uses Onn’s definitions and credits the pinned TrureTuring result for the proposed full answer.",
+        "domains": "Natural dimensions have explicit positive guards. Cell positions are Fin m × Fin n, with a bijection to Fin (m * n) and one-based displayed labels.",
+        "evidence": {
+          "audit_sha256": "59ec18390eb6aebb1259b34235d3ab3288c77bce81bc8d015cda1c1276034480",
+          "owner_pull_request": 1,
+          "proposal_sha256": "4bce2f05f296e8d5cb4b8afd6703679f772b23771994a07cdaf1b253efee0684"
+        },
+        "nonvacuity": "Any one-row rank bijection is good. Onn’s two-row and three-by-three examples witness goodness in those positive count branches.",
+        "preparer": "site-publication-480fcc635962dbfeaf4be3f5510901ed88334b1c",
+        "reviewer": "site-review-DVJF_nxzwUz1QUi79XVQq8IA0m8Bq-AyocCOD6JG33Y",
+        "source_sha256": "864295b3a68eada7e5e99ac553eadfba3e17d9f66fdd173f5f086671e7c3e715",
+        "target_digest": "fa463bdb447874107f120dcd84781b7a4468022256e6e42f8b046da3fc88ed99"
+      },
       "source": {
         "authors": [
           "Shmuel Onn"
@@ -34,7 +58,7 @@
         "revision": "480fcc635962dbfeaf4be3f5510901ed88334b1c",
         "sha256": "864295b3a68eada7e5e99ac553eadfba3e17d9f66fdd173f5f086671e7c3e715"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "fa463bdb447874107f120dcd84781b7a4468022256e6e42f8b046da3fc88ed99"
     }
   }
