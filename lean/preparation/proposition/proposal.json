@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every positive pair $(m,n)$, determine the number of good rank arrays and characterize them. Prove the following proposed answer.",
+      "id": "positive-dimensions",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ m n : ℕ, 0 < m → 0 < n →\n    onnGoodCount m n = onnGoodCountFormula m n ∧\n    ∀ σ : ((Fin m × Fin n) ≃ Fin (m * n)), onnGood σ ↔ onnGoodStructure σ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $m,n$ be positive integers. A rank array $\\sigma$ is an $m\\times n$ array containing each of $1,\\ldots,mn$ exactly once.",
+      "id": "bijective-rank-arrays",
+      "lean_fragment": "def onnGoodEntry {m n : ℕ} (σ : ((Fin m × Fin n) ≃ Fin (m * n))) (i j : ℕ) : ℕ :=\n  if hi : i < m then\n    if hj : j < n then (σ (⟨i, hi⟩, ⟨j, hj⟩)).val + 1 else 0\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "It is good if, in every $2\\times2$ square of consecutive rows and columns, the maximum of the four entries lies on the upper-left to lower-right diagonal and the minimum lies on the upper-right to lower-left diagonal.",
+      "id": "adjacent-square-goodness",
+      "lean_fragment": "def onnGoodSquare (a b c d : ℕ) : Prop :=\n  (max (max a b) (max c d) = a ∨ max (max a b) (max c d) = d) ∧\n  (min (min a b) (min c d) = b ∨ min (min a b) (min c d) = c)\n\n/-- Goodness at the adjacent square with upper-left coordinate (i, j). -/\ndef onnGoodAt {m n : ℕ} (σ : ((Fin m × Fin n) ≃ Fin (m * n))) (i j : ℕ) : Prop :=\n  i + 1 < m ∧ j + 1 < n ∧\n  onnGoodSquare (onnGoodEntry σ i j) (onnGoodEntry σ i (j + 1))\n    (onnGoodEntry σ (i + 1) j) (onnGoodEntry σ (i + 1) (j + 1))\n\n/-- Goodness at every adjacent square. -/\ndef onnGood {m n : ℕ} (σ : ((Fin m × Fin n) ≃ Fin (m * n))) : Prop :=\n  ∀ i j : ℕ, i + 1 < m → j + 1 < n → onnGoodAt σ i j",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $s=\\min(m,n)$ and $t=\\max(m,n)$. The number of good arrays is\n\n$$\nN(m,n)=\\begin{cases}\nt!, & s=1,\\\\\n2^{2t-1}, & s=2,\\\\\n72, & m=n=3,\\\\\n0, & \\text{otherwise}.\n\\end{cases}\n$$",
+      "id": "exact-count",
+      "lean_fragment": "noncomputable def onnGoodCount (m n : ℕ) : ℕ :=\n  Nat.card {σ : ((Fin m × Fin n) ≃ Fin (m * n)) // onnGood σ}\n\n/-- The proposed count for positive dimensions. -/\ndef onnGoodCountFormula (m n : ℕ) : ℕ :=\n  if min m n = 1 then (max m n).factorial\n  else if min m n = 2 then 2 ^ (2 * max m n - 1)\n  else if m = 3 ∧ n = 3 then 72\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A rank array is good exactly when it meets at least one of the following conditions.\n\n- It has one row or one column.",
+      "id": "universal-classification",
+      "lean_fragment": "def onnGoodStructure {m n : ℕ} (σ : ((Fin m × Fin n) ≃ Fin (m * n))) : Prop :=\n  m = 1 ∨ n = 1 ∨\n  (m = 2 ∧ ∃! k : ℕ, onnGoodTwoChains n (onnGoodEntry σ 0) (onnGoodEntry σ 1) k) ∨\n  (n = 2 ∧ ∃! k : ℕ, onnGoodTwoChains m (fun j => onnGoodEntry σ j 0) (fun j => onnGoodEntry σ j 1) k) ∨\n  (m = 3 ∧ n = 3 ∧ (onnGoodTypeA (onnGoodEntry σ) ∨ onnGoodTypeB (onnGoodEntry σ)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- It has two rows. There is a unique $k$ with $0\\le k\\le n$ for which both lists below are strictly increasing. The first list takes the first $k$ bottom-row entries in order and then the first $k$ top-row entries in reverse order. The second list takes the last $n-k$ top-row entries in reverse order and then the last $n-k$ bottom-row entries in order. The endpoints $k=0,n$ are allowed.",
+      "id": "two-row-chains",
+      "lean_fragment": "def onnGoodTwoChains (n : ℕ) (T B : ℕ → ℕ) (k : ℕ) : Prop :=\n  k ≤ n ∧\n  List.Pairwise (· < ·)\n    (List.ofFn (fun j : Fin k => B j.val) ++\n      (List.ofFn (fun j : Fin k => T j.val)).reverse) ∧\n  List.Pairwise (· < ·)\n    ((List.ofFn (fun j : Fin (n - k) => T (k + j.val))).reverse ++\n      List.ofFn (fun j : Fin (n - k) => B (k + j.val)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- It has two columns and its transpose satisfies the two-row condition.",
+      "id": "two-column-transpose",
+      "lean_fragment": "  (n = 2 ∧ ∃! k : ℕ, onnGoodTwoChains m (fun j => onnGoodEntry σ j 0) (fun j => onnGoodEntry σ j 1) k) ∨",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- It is a $3\\times3$ array with entries $\\begin{pmatrix}a&b&c\\\\ d&e&f\\\\ g&h&i\\end{pmatrix}$. It satisfies either $g<d<e<b<a$ and $c<f<e<h<i$, or $c<b<e<d<a$ and $g<h<e<f<i$.",
+      "id": "three-by-three-chains",
+      "lean_fragment": "def onnGoodTypeA (A : ℕ → ℕ → ℕ) : Prop :=\n  List.Pairwise (· < ·) [A 2 0, A 1 0, A 1 1, A 0 1, A 0 0] ∧\n  List.Pairwise (· < ·) [A 0 2, A 1 2, A 1 1, A 2 1, A 2 2]\n\n/-- The second pair of increasing chains for a three-by-three rank array. -/\ndef onnGoodTypeB (A : ℕ → ℕ → ℕ) : Prop :=\n  List.Pairwise (· < ·) [A 0 2, A 0 1, A 1 1, A 1 0, A 0 0] ∧\n  List.Pairwise (· < ·) [A 2 0, A 2 1, A 1 1, A 1 2, A 2 2]",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-480fcc635962dbfeaf4be3f5510901ed88334b1c",
+  "reading": {
+    "en": {
+      "contribution": "The target specifies an exact count and an if-and-only-if test for each positive pair of dimensions. It includes the unique two-row split, its transpose, and the two three-by-three chain patterns.",
+      "credit": "Shmuel Onn records the question suggested by an anonymous referee in arXiv:2309.07700v1. Onn proves the universality link and determines which sizes admit a universal permutation. TrureTuring supplies the full count and classification at revision b253d330cf4d798996da941c53ba792e34f46e40.",
+      "motivation": "Good rank arrays prescribe fixed layouts that rearrange every real matrix of the same size into a supmodular matrix. The referee asks how many such layouts exist and how to recognize them.",
+      "statement": "For every positive pair $(m,n)$, determine the number of good rank arrays and characterize them. Prove the following proposed answer.\n\nWrite $s=\\min(m,n)$ and $t=\\max(m,n)$. The number of good arrays is\n\n$$\nN(m,n)=\\begin{cases}\nt!, & s=1,\\\\\n2^{2t-1}, & s=2,\\\\\n72, & m=n=3,\\\\\n0, & \\text{otherwise}.\n\\end{cases}\n$$\n\nA rank array is good exactly when it meets at least one of the following conditions.\n\n- It has one row or one column.\n- It has two rows. There is a unique $k$ with $0\\le k\\le n$ for which both lists below are strictly increasing. The first list takes the first $k$ bottom-row entries in order and then the first $k$ top-row entries in reverse order. The second list takes the last $n-k$ top-row entries in reverse order and then the last $n-k$ bottom-row entries in order. The endpoints $k=0,n$ are allowed.\n- It has two columns and its transpose satisfies the two-row condition.\n- It is a $3\\times3$ array with entries $\\begin{pmatrix}a&b&c\\\\ d&e&f\\\\ g&h&i\\end{pmatrix}$. It satisfies either $g<d<e<b<a$ and $c<f<e<h<i$, or $c<b<e<d<a$ and $g<h<e<f<i$.",
+      "title": "Exact count and characterization of Onn’s good permutations"
+    },
+    "zh": {
+      "contribution": "目标同时规定所有正整数尺寸的精确计数，以及每个秩阵列良好性的充要条件。两行有唯一分割，两列取转置，三阶方阵有两组链式条件。",
+      "credit": "Shmuel Onn 在 arXiv:2309.07700v1 记录匿名审稿人的提问，证明良好性与通用性的联系，并确定通用排列存在的尺寸。完整计数与分类由固定提交 b253d330cf4d798996da941c53ba792e34f46e40 的 TrureTuring 声明给出。",
+      "motivation": "良好秩阵列指定一种固定布局，按秩放置条目后，任意同尺寸实矩阵都成为超模矩阵。审稿人询问每种尺寸下这类布局的个数和判别条件。",
+      "statement": "对每一对正整数 $(m,n)$，求良好秩阵列的个数，并刻画所有这样的阵列。证明下列答案。\n\n令 $s=\\min(m,n)$、$t=\\max(m,n)$。良好阵列的个数为\n\n$$\nN(m,n)=\\begin{cases}\nt!, & s=1,\\\\\n2^{2t-1}, & s=2,\\\\\n72, & m=n=3,\\\\\n0, & \\text{其余情形}.\n\\end{cases}\n$$\n\n一个秩阵列是良好排列，当且仅当它满足以下至少一项。\n\n- 阵列只有一行或一列。\n- 阵列有两行。存在唯一的 $k$ 满足 $0\\le k\\le n$，使下列两个序列均严格递增。第一个序列将下行的前 $k$ 项按原顺序排列，再接上行的前 $k$ 项的逆序。第二个序列将上行的后 $n-k$ 项按逆序排列，再接下行的后 $n-k$ 项的原顺序。允许端点 $k=0,n$。\n- 阵列有两列，且其转置满足上述两行情形的条件。\n- 阵列的尺寸为 $3\\times3$，条目排列为 $\\begin{pmatrix}a&b&c\\\\ d&e&f\\\\ g&h&i\\end{pmatrix}$。它满足 $g<d<e<b<a$ 与 $c<f<e<h<i$，或满足 $c<b<e<d<a$ 与 $g<h<e<f<i$。",
+      "title": "Onn 的良好排列计数与分类"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-225418-31F8-OnnGoodPermutationCount",
+  "review_scope": {
+    "boundary_cases": "With one row or column there are no adjacent squares. Both split endpoints and both orientations are present, and all larger excluded sizes have count zero.",
+    "correspondence": {
+      "conclusion": "The target asks for the exact count, with four dimension branches, and a necessary and sufficient condition for every individual rank array.",
+      "correspondence": "The original version asks for a count and characterization. The frozen manuscript spells out the proposed answer and each clause maps to the definitions or required equality and equivalence in Target.lean.",
+      "definitions": "Array entries are bijective ranks from 1 through mn. Goodness tests the maximum on the main diagonal and the minimum on the other diagonal in every adjacent square.",
+      "hypotheses": "Both dimensions are positive and all ranks occur once. There is no requirement to order the dimensions or to identify arrays by symmetry.",
+      "reviewer": "site-review-DVJF_nxzwUz1QUi79XVQq8IA0m8Bq-AyocCOD6JG33Y",
+      "scope": "The target belongs to the unnumbered question in Section 2. Question 1.4 on printed page 3 concerns covering numbers, non-permutable real matrices, and the decision problem for integer matrices.",
+      "source_statement": "Onn, arXiv:2309.07700v1, Section 2, printed page 4, the definition and the unnumbered referee question immediately preceding Lemma 2.2."
+    },
+    "dependencies": "The standalone target imports Mathlib for natural numbers, finite ranks and equivalences, lists, and cardinality. The source review uses Onn’s definitions and credits the pinned TrureTuring result for the proposed full answer.",
+    "domains": "Natural dimensions have explicit positive guards. Cell positions are Fin m × Fin n, with a bijection to Fin (m * n) and one-based displayed labels.",
+    "nonvacuity": "Any one-row rank bijection is good. Onn’s two-row and three-by-three examples witness goodness in those positive count branches.",
+    "preparer": "site-publication-480fcc635962dbfeaf4be3f5510901ed88334b1c",
+    "reviewer": "site-review-DVJF_nxzwUz1QUi79XVQq8IA0m8Bq-AyocCOD6JG33Y",
+    "source_sha256": "864295b3a68eada7e5e99ac553eadfba3e17d9f66fdd173f5f086671e7c3e715",
+    "target_digest": "fa463bdb447874107f120dcd84781b7a4468022256e6e42f8b046da3fc88ed99"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Shmuel Onn"
+    ],
+    "locator": "Section 2, printed p. 4, the two paragraphs defining goodness and posing the referee’s question immediately before Lemma 2.2.",
+    "path": "README.md",
+    "prior_credit": "Shmuel Onn poses the question in Section 2 and credits an unnamed referee for suggesting it. Lemmas 2.1 and 2.2 identify the good arrays with universal permutations, and Theorem 1.3 determines the dimensions in which such arrays exist. TrureTuring gives the full count and characterization in Blueprint Theorem 1.4 and the Lean declaration D5.S3.Combinatorics.Permutation.OnnGoodPermutationCount.result at revision b253d330cf4d798996da941c53ba792e34f46e40.",
+    "revision": "480fcc635962dbfeaf4be3f5510901ed88334b1c",
+    "sha256": "864295b3a68eada7e5e99ac553eadfba3e17d9f66fdd173f5f086671e7c3e715"
+  },
+  "source_digest": "864295b3a68eada7e5e99ac553eadfba3e17d9f66fdd173f5f086671e7c3e715",
+  "sources": {
+    "README.md": {
+      "sha256": "864295b3a68eada7e5e99ac553eadfba3e17d9f66fdd173f5f086671e7c3e715"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- One-based rank at a zero-based coordinate. Out-of-range coordinates return zero. -/\ndef onnGoodEntry {m n : ℕ} (σ : ((Fin m × Fin n) ≃ Fin (m * n))) (i j : ℕ) : ℕ :=\n  if hi : i < m then\n    if hj : j < n then (σ (⟨i, hi⟩, ⟨j, hj⟩)).val + 1 else 0\n  else 0\n\n/-- The largest rank lies on the main diagonal and the smallest lies on the opposite diagonal. -/\ndef onnGoodSquare (a b c d : ℕ) : Prop :=\n  (max (max a b) (max c d) = a ∨ max (max a b) (max c d) = d) ∧\n  (min (min a b) (min c d) = b ∨ min (min a b) (min c d) = c)\n\n/-- Goodness at the adjacent square with upper-left coordinate (i, j). -/\ndef onnGoodAt {m n : ℕ} (σ : ((Fin m × Fin n) ≃ Fin (m * n))) (i j : ℕ) : Prop :=\n  i + 1 < m ∧ j + 1 < n ∧\n  onnGoodSquare (onnGoodEntry σ i j) (onnGoodEntry σ i (j + 1))\n    (onnGoodEntry σ (i + 1) j) (onnGoodEntry σ (i + 1) (j + 1))\n\n/-- Goodness at every adjacent square. -/\ndef onnGood {m n : ℕ} (σ : ((Fin m × Fin n) ≃ Fin (m * n))) : Prop :=\n  ∀ i j : ℕ, i + 1 < m → j + 1 < n → onnGoodAt σ i j\n\n/-- The two increasing lists associated to splitting two rows after k columns. -/\ndef onnGoodTwoChains (n : ℕ) (T B : ℕ → ℕ) (k : ℕ) : Prop :=\n  k ≤ n ∧\n  List.Pairwise (· < ·)\n    (List.ofFn (fun j : Fin k => B j.val) ++\n      (List.ofFn (fun j : Fin k => T j.val)).reverse) ∧\n  List.Pairwise (· < ·)\n    ((List.ofFn (fun j : Fin (n - k) => T (k + j.val))).reverse ++\n      List.ofFn (fun j : Fin (n - k) => B (k + j.val)))\n\n/-- The first pair of increasing chains for a three-by-three rank array. -/\ndef onnGoodTypeA (A : ℕ → ℕ → ℕ) : Prop :=\n  List.Pairwise (· < ·) [A 2 0, A 1 0, A 1 1, A 0 1, A 0 0] ∧\n  List.Pairwise (· < ·) [A 0 2, A 1 2, A 1 1, A 2 1, A 2 2]\n\n/-- The second pair of increasing chains for a three-by-three rank array. -/\ndef onnGoodTypeB (A : ℕ → ℕ → ℕ) : Prop :=\n  List.Pairwise (· < ·) [A 0 2, A 0 1, A 1 1, A 1 0, A 0 0] ∧\n  List.Pairwise (· < ·) [A 2 0, A 2 1, A 1 1, A 1 2, A 2 2]\n\n/-- The proposed classification in both orientations. -/\ndef onnGoodStructure {m n : ℕ} (σ : ((Fin m × Fin n) ≃ Fin (m * n))) : Prop :=\n  m = 1 ∨ n = 1 ∨\n  (m = 2 ∧ ∃! k : ℕ, onnGoodTwoChains n (onnGoodEntry σ 0) (onnGoodEntry σ 1) k) ∨\n  (n = 2 ∧ ∃! k : ℕ, onnGoodTwoChains m (fun j => onnGoodEntry σ j 0) (fun j => onnGoodEntry σ j 1) k) ∨\n  (m = 3 ∧ n = 3 ∧ (onnGoodTypeA (onnGoodEntry σ) ∨ onnGoodTypeB (onnGoodEntry σ)))\n\n/-- The number of good rank arrays. -/\nnoncomputable def onnGoodCount (m n : ℕ) : ℕ :=\n  Nat.card {σ : ((Fin m × Fin n) ≃ Fin (m * n)) // onnGood σ}\n\n/-- The proposed count for positive dimensions. -/\ndef onnGoodCountFormula (m n : ℕ) : ℕ :=\n  if min m n = 1 then (max m n).factorial\n  else if min m n = 2 then 2 ^ (2 * max m n - 1)\n  else if m = 3 ∧ n = 3 then 72\n  else 0\n\n/-- The count and classification asked for before Lemma 2.2 of Onn (2023). -/\ndef wishpool_target_prop : Prop :=\n  ∀ m n : ℕ, 0 < m → 0 < n →\n    onnGoodCount m n = onnGoodCountFormula m n ∧\n    ∀ σ : ((Fin m × Fin n) ≃ Fin (m * n)), onnGood σ ↔ onnGoodStructure σ\n",
+    "state": "preparing",
+    "target_digest": "fa463bdb447874107f120dcd84781b7a4468022256e6e42f8b046da3fc88ed99"
+  },
+  "target_id": "proposition"
+}
